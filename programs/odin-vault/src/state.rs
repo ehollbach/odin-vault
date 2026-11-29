@@ -34,8 +34,18 @@ pub const CHARITY_DAO_DISCRIMINATOR: [u8; 8] = *b"DAO_V001";
 pub const CHARITY_DAO_VERSION: u8 = 1;
 pub const CHARITY_DAO_LEN: usize = 384;
 pub const MAX_DAO_CANDIDATES: usize = 4;
-/// Genesis #1 charitable benefactor of `odin-vault` TVL: The Gambia (`"THE_GAMBIA"`).
-pub const GENESIS_BENEFACTOR_GAMBIA: [u8; 16] = *b"THE_GAMBIA\0\0\0\0\0\0";
+/// Genesis #1 active effective charity in The Gambia: UN World Food Programme Home-Grown School Feeding (`"WFP_GAMBIA_MEALS"`).
+pub const GENESIS_BENEFACTOR_GAMBIA: [u8; 16] = *b"WFP_GAMBIA_MEALS";
+/// Genesis #2 proposed effective charity in The Gambia: United Purpose / Self Help Africa Bio-Fortified Food (`"UP_GAMBIA_FOOD"`).
+pub const GENESIS_BENEFACTOR_UP_GAMBIA_FOOD: [u8; 16] = *b"UP_GAMBIA_FOOD\0\0";
+/// Genesis #3 proposed effective charity in The Gambia: Gambia Red Cross Society Direct Nutrition Relief (`"GRCS_NUTRITION"`).
+pub const GENESIS_BENEFACTOR_GRCS_NUTRITION: [u8; 16] = *b"GRCS_NUTRITION\0\0";
+/// All three Genesis vetted, secular, direct-food charities in The Gambia (zero Sendwave personal wire DMs).
+pub const GENESIS_GAMBIA_EFFECTIVE_CHARITIES: [[u8; 16]; 3] = [
+    GENESIS_BENEFACTOR_GAMBIA,
+    GENESIS_BENEFACTOR_UP_GAMBIA_FOOD,
+    GENESIS_BENEFACTOR_GRCS_NUTRITION,
+];
 
 pub fn encode_benefactor_code(name: &str) -> [u8; 16] {
     let mut out = [0u8; 16];

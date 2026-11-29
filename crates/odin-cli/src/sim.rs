@@ -53,7 +53,7 @@ pub fn run_simulation() -> Result<String, String> {
         owner, signal, oracle_pda
     ));
     out.push_str(&format!(
-        "Jito Validator Stake Pool: {} | Charity DAO PDA: {} (Genesis #1: THE_GAMBIA)\n",
+        "Jito Validator Stake Pool: {} | Charity DAO PDA: {} (Genesis #1: WFP_GAMBIA_MEALS)\n",
         JITO_STAKE_POOL, dao_pda
     ));
     out.push_str(&format!(

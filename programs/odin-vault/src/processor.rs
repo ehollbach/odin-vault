@@ -29,9 +29,9 @@ use crate::sbf::{AccountSlot, CpiExecutor};
 use crate::state::{
     AllocationMode, BenefactorCandidate, CharityDaoState, FeeTracking, OracleSignal,
     ProtocolConfig, RiskState, VaultConfig, VaultState, CHARITY_DAO_DISCRIMINATOR,
-    CHARITY_DAO_LEN, GENESIS_BENEFACTOR_GAMBIA, MAX_DAO_CANDIDATES, ORACLE_DISCRIMINATOR,
-    ORACLE_SIGNAL_LEN, PROTOCOL_CONFIG_LEN, PROTOCOL_DISCRIMINATOR, VAULT_DISCRIMINATOR,
-    VAULT_STATE_LEN,
+    CHARITY_DAO_LEN, GENESIS_BENEFACTOR_GAMBIA, GENESIS_GAMBIA_EFFECTIVE_CHARITIES,
+    MAX_DAO_CANDIDATES, ORACLE_DISCRIMINATOR, ORACLE_SIGNAL_LEN, PROTOCOL_CONFIG_LEN,
+    PROTOCOL_DISCRIMINATOR, VAULT_DISCRIMINATOR, VAULT_STATE_LEN,
 };
 use crate::whirlpool::{
     build_jito_deposit_sol, build_jito_withdraw_sol, build_spl_transfer,
@@ -3108,24 +3108,30 @@ fn process_initialize_charity_dao(
     }
 
     let mut candidates = [BenefactorCandidate::default(); MAX_DAO_CANDIDATES];
-    candidates[0] = BenefactorCandidate {
-        code: GENESIS_BENEFACTOR_GAMBIA,
-        treasury: protocol.charity_treasury,
-        votes_weight: 0,
-        total_distributed_usd_e6: protocol.total_charity_paid_usd_e6,
-    };
+    for (idx, code) in GENESIS_GAMBIA_EFFECTIVE_CHARITIES.iter().enumerate() {
+        candidates[idx] = BenefactorCandidate {
+            code: *code,
+            treasury: protocol.charity_treasury,
+            votes_weight: 0,
+            total_distributed_usd_e6: if idx == 0 {
+                protocol.total_charity_paid_usd_e6
+            } else {
+                0
+            },
+        };
+    }
 
     let dao = CharityDaoState {
         bump,
         epoch: 1,
-        candidate_count: 1,
+        candidate_count: GENESIS_GAMBIA_EFFECTIVE_CHARITIES.len() as u8,
         active_benefactor_code: GENESIS_BENEFACTOR_GAMBIA,
         active_benefactor_treasury: protocol.charity_treasury,
         total_votes_cast: 0,
         candidates,
     };
     save_dao(dao_acc, &dao)?;
-    cpi.log("odin-vault: Charity Benefactor DAO initialized (Genesis #1: THE_GAMBIA)");
+    cpi.log("odin-vault: Charity Benefactor DAO initialized (Genesis Gambia effective nutrition charities: WFP_GAMBIA_MEALS, UP_GAMBIA_FOOD, GRCS_NUTRITION)");
     Ok(())
 }
 

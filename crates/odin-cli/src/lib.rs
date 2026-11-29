@@ -1268,7 +1268,8 @@ pub fn run_cli(args: &[String]) -> Result<(), String> {
                 charity_dao_pda(&program_id).map_err(|e| format!("{e:?}"))?;
             println!("program_id: {program_id}");
             println!("charity_dao_pda: {dao_pda} (bump={bump})");
-            println!("genesis_benefactor: THE_GAMBIA");
+            println!("genesis_active_benefactor: WFP_GAMBIA_MEALS (UN WFP The Gambia Home-Grown School Feeding)");
+            println!("genesis_proposed_charities: WFP_GAMBIA_MEALS, UP_GAMBIA_FOOD (United Purpose / Self Help Africa), GRCS_NUTRITION (Gambia Red Cross Society)");
             Ok(())
         }
         "init-dao" => {
@@ -1285,7 +1286,7 @@ pub fn run_cli(args: &[String]) -> Result<(), String> {
             let signers: Vec<&SolanaKeypair> = kp.iter().collect();
             let bh = resolve_blockhash(rest, live_rpc, offline)?;
             emit_transaction_output(
-                "InitializeCharityDao (Genesis #1 Benefactor: THE_GAMBIA)",
+                "InitializeCharityDao (Genesis Gambia Direct-Nutrition Charities: WFP_GAMBIA_MEALS, UP_GAMBIA_FOOD, GRCS_NUTRITION)",
                 &[&ix],
                 admin,
                 bh,
@@ -2013,9 +2014,22 @@ mod tests {
         h.init_charity_dao(admin).unwrap();
         let dao_initial = h.read_charity_dao();
         assert_eq!(dao_initial.epoch, 1);
+        assert_eq!(dao_initial.candidate_count, 3);
         assert_eq!(
             decode_benefactor_code(&dao_initial.active_benefactor_code),
-            "THE_GAMBIA"
+            "WFP_GAMBIA_MEALS"
+        );
+        assert_eq!(
+            decode_benefactor_code(&dao_initial.candidates[0].code),
+            "WFP_GAMBIA_MEALS"
+        );
+        assert_eq!(
+            decode_benefactor_code(&dao_initial.candidates[1].code),
+            "UP_GAMBIA_FOOD"
+        );
+        assert_eq!(
+            decode_benefactor_code(&dao_initial.candidates[2].code),
+            "GRCS_NUTRITION"
         );
 
         let (owner, owner_wsol, owner_usdc) = h.create_wallet(5_000_000_000, 500_000_000);
@@ -2068,9 +2082,10 @@ mod tests {
         );
         assert_eq!(h.read_protocol().protocol_fee_bps, DAO_PROFIT_TIP_BPS);
 
-        // Propose next charitable off-chain location ("SENEGAL"), vote with TVL weight, and finalize DAO epoch
-        let (senegal_treasury, _, _) = h.create_wallet(0, 0);
-        h.propose_charity_benefactor(admin, "SENEGAL", senegal_treasury)
+        // Propose/update treasury for Genesis #2 effective Gambia food charity ("UP_GAMBIA_FOOD")
+        // or a new candidate ("SENEGAL"), vote with TVL weight, and finalize DAO epoch
+        let (up_gambia_treasury, _, _) = h.create_wallet(0, 0);
+        h.propose_charity_benefactor(admin, "UP_GAMBIA_FOOD", up_gambia_treasury)
             .unwrap();
         h.vote_charity_benefactor(owner, 1).unwrap();
         // Double-vote in same epoch must be rejected
@@ -2081,9 +2096,9 @@ mod tests {
         assert_eq!(dao_after.epoch, 2);
         assert_eq!(
             decode_benefactor_code(&dao_after.active_benefactor_code),
-            "SENEGAL"
+            "UP_GAMBIA_FOOD"
         );
-        assert_eq!(h.read_protocol().charity_treasury, senegal_treasury);
+        assert_eq!(h.read_protocol().charity_treasury, up_gambia_treasury);
 
         // 3. Verify public multi-tenant `auto_reprice_public_vaults` with automatic Jito idle-wSOL sweep
         let (oracle_auth, _, _) = h.create_wallet(1_000_000_000, 0);

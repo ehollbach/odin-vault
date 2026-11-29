@@ -4,6 +4,23 @@ Zero-dependency, `no_std`-capable Solana EDH smart contract (`programs/odin-vaul
 
 ---
 
+## Genesis Mission — Direct Food & Nutrition in The Gambia (`DAO_V001`)
+
+![Genesis Benefactors — Direct Nutrition in The Gambia](assets/gambia-genesis.jpg)
+
+> **Disbursement Policy (Food in Stomachs, Not Sendwave Wire Hustles):**
+> Charitable fee flows (`50%` during the `$175 → $250` fun-money POC + `$25.00` Gambia POC carve-out, and **`80%` of protocol fees** in real-launch `80/20` mode) are routed exclusively to **audited, secular, direct-nutrition and food-security programs operating on the ground in The Gambia** — never to religious proselytizing or unverified personal Sendwave wire requests.
+
+### Genesis Epoch 1 Proposed Effective Charities (`GENESIS_GAMBIA_EFFECTIVE_CHARITIES`)
+
+| DAO Candidate Index | On-Chain Code (`[u8; 16]`) | Organization & Direct-Food Program in The Gambia | Verification & Impact Model |
+| :---: | :--- | :--- | :--- |
+| **`#0` (Genesis Active)** | `WFP_GAMBIA_MEALS` | **UN World Food Programme (WFP) The Gambia — Home-Grown School Feeding (HGSF) & ShareTheMeal** | Buys rice, cowpeas, groundnuts, and vegetables directly from Gambian smallholder farmers to serve daily hot mid-morning meals in Gambian public schools (evaluated via WFP + World Bank DIME randomized controlled trials). |
+| **`#1` (Genesis Proposed)** | `UP_GAMBIA_FOOD` | **United Purpose / Self Help Africa — The Gambia Bio-Fortified Food & Community Gardens** | Secular grassroots NGO operating women-led community gardens, iron/vitamin-A bio-fortified crops, and village grain banks across rural Gambian districts. |
+| **`#2` (Genesis Proposed)** | `GRCS_NUTRITION` | **Gambia Red Cross Society (IFRC) — Direct Emergency Food & Maternal/Child Nutrition Relief** | Neutral, non-sectarian Red Cross chapter delivering direct bulk food rations (rice, fortify oil, pulses) and acute malnutrition screening across all 7 regions of The Gambia. |
+
+---
+
 ## Architecture
 
 | Crate / Program | Role | Dependencies |
@@ -35,8 +52,8 @@ Zero-dependency, `no_std`-capable Solana EDH smart contract (`programs/odin-vaul
      - **`80/20` (`REAL_LAUNCH_CHARITY_SHARE_BPS = 8_000`)**: Used for the real launch with actual capital (**`80%` of fees to charitable off-chain locations** / `20%` to founder/oracle operations, with `protocol_fee_bps` automatically set to `DAO_PROFIT_TIP_BPS = 2_000` via `SetProtocolSplit` / `odin-cli set-protocol-split --split 80-20`).
    - **`$25.00` to The Gambia at `$250` POC Goal (`GAMBIA_POC_PAYOUT_USD_E6 = 25_000_000`)**: When the `$175 → $250` POC latches `goal_reached = true` at `$250` and carves out `$50` (`$250 → $200` active cap), `DisburseGambiaCarveout` (`odin-cli disburse-gambia`) transfers **`$25.00` USDC** (50% of that `$50` carve-out) directly from `vault_usdc` to `charity_treasury` (**The Gambia**, genesis benefactor #1) while the remaining `$25.00` stays reserved in the vault and `$200.00` continues compounding.
    - **On-Chain Charity Benefactor DAO (`CharityDaoState`, `DAO_V001`, seeds = `[b"charity_dao"]`, PDA `CTPMwtvwrfr3WsDncTWWifZUVLwYD2ZxC1HZtznmcXG8`)**:
-     - Genesis Epoch 1 initializes with **`THE_GAMBIA`** as the first charitable benefactor of protocol TVL.
-     - Vault owners vote once per epoch via `VoteCharityBenefactor` (`odin-cli vote-benefactor`), weighted by their on-chain vault TVL + program-custodied `JitoSOL`, to elect subsequent charitable off-chain locations (`ProposeCharityBenefactor` / `FinalizeCharityEpoch`).
+     - Genesis Epoch 1 initializes with the 3 vetted, secular direct-nutrition charities in The Gambia (`WFP_GAMBIA_MEALS` active `#0`, `UP_GAMBIA_FOOD` `#1`, `GRCS_NUTRITION` `#2`).
+     - Vault owners vote once per epoch via `VoteCharityBenefactor` (`odin-cli vote-benefactor`), weighted by their on-chain vault TVL + program-custodied `JitoSOL`, to elect or rotate active charitable off-chain locations (`ProposeCharityBenefactor` / `FinalizeCharityEpoch`).
      - **Live Mainnet-Beta Fibonacci $\frac{1}{89} \times 10^8$ DAO Governance Token (`97P71oBpjVNG8jLHhiKhX3dEBbfcm6XSGWRWkbtmvRGR`)**: Initial supply of $\lfloor \frac{10^8}{89} \rfloor = 1,123,595.505617$ tokens (`6` decimals), allocating **`1,000,000` tokens (`89.00%`)** to the founder (`EMS8UGeJn6b36WEgyZ7SsppMXGQLqsX4ATxApCmCjH1v`, ATA `3LsjELGLMnXgJfqmswxu3rUgRdiFJSpkm9w8X57FE7Cy`) and **`123,595.505617` tokens (`11.00%`)** to the Charity DAO reserve (`CTPMwtvwrfr3WsDncTWWifZUVLwYD2ZxC1HZtznmcXG8`, ATA `92AZESJdyvCc5h1rin9UC9Jeum98vQjgkiyRyv9Y6tkW`).
 
 4. **Program-Custodied Wrapped SOL Staked with Jito's Validator Pool (`JitoSOL` CPI):**
