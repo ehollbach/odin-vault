@@ -1,0 +1,10 @@
+[package]
+name = "odin-core"
+version = "0.1.0"
+edition = "2021"
+description = "Pure no_std deterministic Whirlpool Q64.64 math, 8h shelf top-exit detector, risk/alpha guardrails, Base58, and Solana PDA/Ed25519 primitives"
+license = "MIT"
+
+[lib]
+name = "odin_core"
+path = "src/lib.rs"

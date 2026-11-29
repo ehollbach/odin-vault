@@ -1,0 +1,18 @@
+[package]
+name = "odin-cli"
+version = "0.1.0"
+edition = "2021"
+description = "Off-chain signal/keeper, Odin oracle publisher & cold-owner CLI for odin-vault"
+license = "MIT"
+
+[lib]
+name = "odin_cli"
+path = "src/lib.rs"
+
+[[bin]]
+name = "odin-cli"
+path = "src/main.rs"
+
+[dependencies]
+odin-core = { path = "../odin-core" }
+odin-vault = { path = "../../programs/odin-vault" }

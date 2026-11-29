@@ -1,0 +1,17 @@
+[package]
+name = "odin-vault"
+version = "0.1.0"
+edition = "2021"
+description = "Open multi-tenant Solana EDH AMM LP + cyclical shelf top-exit & Odin headline oracle vault"
+license = "MIT"
+
+[lib]
+name = "odin_vault"
+crate-type = ["cdylib", "rlib"]
+path = "src/lib.rs"
+
+[dependencies]
+odin-core = { path = "../../crates/odin-core" }
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(target_os, values("solana"))'] }

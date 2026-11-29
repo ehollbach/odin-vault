@@ -1,0 +1,15 @@
+[workspace]
+members = [
+    "crates/odin-core",
+    "programs/odin-vault",
+    "crates/odin-cli",
+]
+resolver = "2"
+
+[profile.release]
+overflow-checks = true
+lto = "fat"
+codegen-units = 1
+opt-level = "z"
+panic = "abort"
+strip = "symbols"

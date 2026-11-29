@@ -1,0 +1,8 @@
+/target/
+**/*.rs.bk
+.DS_Store
+.env
+.env.*
+*.keypair.json
+*-wallet.json
+dao-mint.json
